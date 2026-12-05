@@ -13,11 +13,6 @@ class AgencyApiRepresentation < ApiRepresentation
       @agency_url_prefix + ActionDispatch::Journey::Router::Utils.escape_segment(slug)
     end
 
-    def recent_articles_url(agency)
-      @recent_articles_url_prefix ||= "#{api_v1_documents_url}?".freeze
-      @recent_articles_url_prefix + {:conditions => {:agency_ids => [agency.id]}, :order => "newest"}.to_query
-    end
-
     def logo_urls(agency)
       cache = (@logo_url_cache ||= Concurrent::Map.new)
       cache.clear if cache.size > LOGO_URL_CACHE_LIMIT
@@ -43,7 +38,10 @@ class AgencyApiRepresentation < ApiRepresentation
   field(:url, :select => :slug) {|agency| agency_page_url(agency)}
   field(:agency_url, :select => :url) {|agency| agency.url}
   field(:description)
-  field(:recent_articles_url, :select => :id) {|agency| recent_articles_url(agency)}
+  field(:recent_articles_url, :select => :id) do |agency|
+    @recent_articles_url_prefix ||= "#{api_v1_documents_url}?".freeze
+    @recent_articles_url_prefix + {:conditions => {:agency_ids => [agency.id]}, :order => "newest"}.to_query
+  end
   field(:logo, :select => [:logo_file_name, :logo_updated_at]) do |agency|
     logo_urls(agency) if agency.logo_file_name.present?
   end
