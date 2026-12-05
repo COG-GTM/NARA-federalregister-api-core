@@ -44,7 +44,7 @@ class AgencyApiRepresentation < ApiRepresentation
   field(:agency_url, :select => :url) {|agency| agency.url}
   field(:description)
   field(:recent_articles_url, :select => :id) {|agency| recent_articles_url(agency)}
-  field(:logo, :select => :logo_file_name) do |agency|
+  field(:logo, :select => [:logo_file_name, :logo_updated_at]) do |agency|
     logo_urls(agency) if agency.logo_file_name.present?
   end
 end
