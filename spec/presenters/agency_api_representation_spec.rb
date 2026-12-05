@@ -38,6 +38,19 @@ describe AgencyApiRepresentation do
     expect(value(:logo, reloaded)[:thumb_url]).to end_with("/#{agency.id}/thumb.gif?#{Time.utc(2024, 6, 7, 8, 9, 10).to_i}")
   end
 
+  it "returns fresh logo urls when a logo with the same file name is replaced" do
+    value(:logo, agency)
+    agency.update_columns(logo_updated_at: Time.utc(2024, 6, 7, 8, 9, 10))
+    reloaded = Agency.find(agency.id)
+
+    expect(value(:logo, reloaded)).to eq(
+      :thumb_url => reloaded.logo.url(:thumb),
+      :small_url => reloaded.logo.url(:small),
+      :medium_url => reloaded.logo.url(:medium),
+    )
+    expect(value(:logo, reloaded)[:thumb_url]).to end_with("?#{Time.utc(2024, 6, 7, 8, 9, 10).to_i}")
+  end
+
   it "returns nil for an agency without a logo" do
     agency.update_columns(logo_file_name: nil, logo_updated_at: nil)
 
